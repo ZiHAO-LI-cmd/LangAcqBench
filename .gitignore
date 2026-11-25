@@ -36,6 +36,7 @@ slurm-*.out
 env-cpu/
 env-eval/
 env-comet/
+env-euroeval/
 
 # Python environments and caches
 .venv/
