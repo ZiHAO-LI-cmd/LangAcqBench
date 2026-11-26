@@ -33,7 +33,8 @@ Run from the repository root; create runs/evaluate/logs before submitting.
   EVALUATOR_OPTIONS  See scripts/evaluate.sh --help (e.g. --n-shot 3, --comet-model PATH).
   SBATCH_OPTIONS     Override local resource defaults, such as --time or --partition.
 
-Results go to runs/evaluate/MODEL__job-JOB_ID/ with a summary.xlsx workbook.
+Results go to runs/evaluate/LABEL__job-EVAL_JOB_ID/ with a summary.xlsx workbook.
+LABEL uses the training run name for artifacts under runs/.../RUN_ID/work/.
 Raw results include translation.json, lm-eval_*.json, and euroeval_benchmark_results.jsonl
 according to which evaluations run. Slurm logs go to runs/evaluate/logs/.
 COMET uses env-comet/bin/python; see docs/evaluation.md for separate environment setup.

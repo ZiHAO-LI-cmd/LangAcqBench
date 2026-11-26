@@ -31,7 +31,8 @@ Common options:
   --comet-gpus N   COMET devices: 0 for CPU, 1 for GPU (default: 1).
   --validate-only Check translation data without inference, scoring, or reporting.
 
-Results: runs/evaluate/MODEL__job-JOB_ID/{translation.json,lm-eval_*.json,summary.xlsx}
+Results: runs/evaluate/LABEL__job-EVAL_JOB_ID/{translation.json,lm-eval_*.json,summary.xlsx}
+LABEL uses the training run name for artifacts under runs/.../RUN_ID/work/.
 EuroEval saves euroeval_benchmark_results.jsonl and adds Accuracy to summary.xlsx.
 Translation samples are saved beside the JSON for later COMET scoring.
 COMET runs by default after the translation process exits. See docs/evaluation.md for setup.
@@ -65,17 +66,19 @@ shift
 PROJECT_DIR="${PROJECT_DIR:-/scratch/project_2008161/zihao/LangAcqBench}"
 
 prepare_run_dir() {
-    local job_id model_name model_run source_job
+    local job_id model_path model_name training_run
+    local training_run_pattern='/runs/([^/]+/)*([^/]+-[0-9]+)/work/'
     job_id="${SLURM_JOB_ID:?Run this script inside a Slurm allocation}"
-    model_name="${MODEL##*/}"
-    if [[ "$MODEL" == "$PROJECT_DIR"/runs/* ]]; then
-        model_run="${MODEL#"$PROJECT_DIR"/runs/}"
-        model_run="${model_run%%/*}"
-        source_job="${model_run##*-}"
-        if [[ "$source_job" =~ ^[0-9]+$ ]]; then
-            model_run="${model_run%%-*}-$source_job"
+    model_path="${MODEL%/}"
+    model_name="${model_path##*/}"
+    if [[ "$model_path" =~ $training_run_pattern ]] ||
+       [[ -d "$model_path" && "$(realpath -e -- "$model_path")" =~ $training_run_pattern ]]; then
+        training_run="${BASH_REMATCH[2]}"
+        if [[ "$model_name" == final_model ]]; then
+            model_name="$training_run"
+        else
+            model_name="$training_run--$model_name"
         fi
-        model_name="$model_run-$model_name"
     fi
     model_name="$(printf '%s' "$model_name" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9._-]+/-/g; s/^-+//; s/-+$//')"
     RUN_DIR="$PROJECT_DIR/runs/evaluate/${model_name}__job-${job_id}"
